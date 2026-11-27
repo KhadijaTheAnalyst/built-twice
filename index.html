@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Built Twice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+  :root{color-scheme:light; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+  body{margin:0; font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+  img{max-width:100%}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>
+/* Layout: a single centred column sized for a 4:5 feed video: headline gap, elevation beside the element register, one chart, one scrubber. */
+:root{
+  --bg:#EBECEF; --surface:#FFFFFF; --surface-2:#F5F6F8; --surface-sunk:#E4E6EA;
+  --panel:#1A1E24; --panel-2:#252A31; --panel-ink:#EFF1F4; --panel-ink-2:#99A2AD;
+  --ink:#14171B; --ink-2:#555D68; --ink-3:#878F9A;
+  --line:#DCDFE4; --line-2:#C8CCD3;
+  --gold:#8C6D1A; --gold-mark:#B08A22; --gold-soft:#EFE4C6;
+  --new-mark:#4F6B86; --new-soft:#DEE7EF; --total-mark:#39424E;
+  --crit:#9E3A35; --good:#3C7A54; --good-bg:#E3EFE7;
+  --ff-display:"Cinzel",Georgia,"Times New Roman",serif;
+  --ff-sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ff-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+  --r:12px; --shadow:0 1px 2px rgba(18,22,28,.05),0 8px 24px -12px rgba(18,22,28,.18);
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --bg:#0E1013; --surface:#171A1E; --surface-2:#1E2227; --surface-sunk:#121417;
+  --panel:#1E2328; --panel-2:#272D34; --panel-ink:#F0F2F5; --panel-ink-2:#99A2AD;
+  --ink:#EDEFF2; --ink-2:#A2AAB4; --ink-3:#737B85;
+  --line:#2A2F36; --line-2:#3A414A;
+  --gold:#D9B45A; --gold-mark:#D9B45A; --gold-soft:#4A4027;
+  --new-mark:#7D9CBA; --new-soft:#2A3744; --total-mark:#C2CAD4;
+  --crit:#D96F67; --good:#64AC80; --good-bg:#1D2E24;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 26px -12px rgba(0,0,0,.7);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E1013; --surface:#171A1E; --surface-2:#1E2227; --surface-sunk:#121417;
+  --panel:#1E2328; --panel-2:#272D34; --panel-ink:#F0F2F5; --panel-ink-2:#99A2AD;
+  --ink:#EDEFF2; --ink-2:#A2AAB4; --ink-3:#737B85;
+  --line:#2A2F36; --line-2:#3A414A;
+  --gold:#D9B45A; --gold-mark:#D9B45A; --gold-soft:#4A4027;
+  --new-mark:#7D9CBA; --new-soft:#2A3744; --total-mark:#C2CAD4;
+  --crit:#D96F67; --good:#64AC80; --good-bg:#1D2E24;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 26px -12px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{background:var(--bg); color:var(--ink); font-family:var(--ff-sans); font-size:15px; line-height:1.45; -webkit-font-smoothing:antialiased}
+.wrap{
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:14px 18px; max-width:1080px; margin:0 auto;
+}
+h1,h2{margin:0; text-wrap:balance}
+button{font:inherit; color:inherit; background:none; border:none; cursor:pointer}
+:focus-visible{outline:2px solid var(--gold-mark); outline-offset:2px; border-radius:4px}
+.num{font-variant-numeric:tabular-nums}
+
+/* --- strip header --- */
+.top{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:12px}
+.brand{display:flex; align-items:center; gap:9px; min-width:0}
+.crest{width:30px; height:30px; border-radius:7px; flex:none; background:linear-gradient(160deg,var(--panel),var(--panel-2));
+  display:grid; place-items:center; color:var(--gold-mark); font-family:var(--ff-display); font-size:13px; font-weight:600}
+.brand b{display:block; font-family:var(--ff-display); font-size:13.5px; font-weight:600; letter-spacing:.02em; line-height:1.2}
+.brand span{display:block; font-size:10px; color:var(--ink-3); letter-spacing:.07em; text-transform:uppercase}
+.tabs{display:flex; gap:3px; background:var(--surface-sunk); padding:3px; border-radius:9px}
+.tab{padding:5px 12px; border-radius:7px; font-size:12.5px; font-weight:500; color:var(--ink-2); white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--surface); color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.12); font-weight:600}
+.top-right{margin-left:auto; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.themeBtn{border:1px solid var(--line); border-radius:8px; padding:5px 10px; font-size:12px; color:var(--ink-2); background:var(--surface-2)}
+.pchip{font-family:var(--ff-mono); font-size:9.5px; font-weight:600; letter-spacing:.04em; padding:1px 5px; border-radius:4px; text-transform:uppercase}
+.pchip.doc{background:var(--good-bg); color:var(--good)}
+.pchip.mod{background:var(--surface-sunk); color:var(--ink-3)}
+
+/* --- the headline block --- */
+.head{margin-bottom:12px}
+.eyebrow{font-size:11.5px; color:var(--ink-3); letter-spacing:.05em}
+.dot{width:5px; height:5px; border-radius:50%; background:var(--gold-mark); display:inline-block; vertical-align:middle; margin-right:7px}
+.head h1{font-family:var(--ff-display); font-size:clamp(38px,6.2vw,62px); font-weight:600; line-height:1; margin:5px 0 7px; letter-spacing:-.01em}
+.head .lede{margin:0; color:var(--ink-2); font-size:14px; max-width:62ch}
+.head .lede b{color:var(--ink); font-weight:600}
+
+/* the hero: two numbers and the gap between them */
+.hero{background:var(--panel); color:var(--panel-ink); border-radius:var(--r); padding:16px 18px 18px; margin-top:12px}
+.hero-top{display:flex; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap}
+.hero-top .wkpill{display:inline-flex; align-items:center; gap:9px; background:rgba(255,255,255,.08);
+  border-radius:999px; padding:5px 13px; font-size:12.5px}
+.hero-top .wkpill .wk{font-family:var(--ff-mono); font-weight:600; color:var(--gold-mark)}
+.hero-top .act{margin-left:auto; font-family:var(--ff-mono); font-size:10.5px; color:var(--panel-ink-2);
+  border:1px solid rgba(255,255,255,.2); border-radius:999px; padding:3px 10px; white-space:nowrap}
+.nums{display:flex; gap:clamp(20px,5vw,56px); align-items:flex-end; flex-wrap:wrap}
+.nm .k{font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--panel-ink-2); display:flex; align-items:center; gap:6px}
+.nm .k s{text-decoration:none; width:9px; height:9px; border-radius:2px; flex:none}
+.nm .n{font-size:clamp(46px,8vw,76px); font-weight:600; letter-spacing:-.035em; line-height:.98; margin-top:2px}
+.nm .n small{font-size:.34em; color:var(--panel-ink-2); font-weight:500; letter-spacing:0}
+.nm .sub{font-size:11.5px; color:var(--panel-ink-2); margin-top:3px}
+
+/* the provenance bar: the gap made physical */
+.pbar{margin-top:16px}
+.pbar .track{display:flex; height:28px; border-radius:7px; overflow:hidden; background:rgba(255,255,255,.09)}
+.pbar .seg{transition:width .38s cubic-bezier(.4,0,.2,1); min-width:0; overflow:hidden;
+  display:grid; place-items:center; font-family:var(--ff-mono); font-size:11px; font-weight:600; white-space:nowrap}
+.pbar .seg.orig{background:var(--gold-mark); color:#15181C}
+.pbar .seg.newm{background:repeating-linear-gradient(45deg,var(--new-mark),var(--new-mark) 3px,transparent 3px,transparent 6.5px),rgba(125,156,186,.22);
+  color:var(--panel-ink)}
+.pbar .lab{display:flex; justify-content:space-between; gap:12px; margin-top:7px; font-size:11.5px; color:var(--panel-ink-2); flex-wrap:wrap}
+.pbar .lab b{color:var(--panel-ink); font-family:var(--ff-mono); font-weight:600}
+.verdict{margin-top:14px; border-top:1px solid rgba(255,255,255,.12); padding-top:12px;
+  font-size:clamp(14px,1.9vw,17px); line-height:1.35; color:var(--panel-ink); max-width:62ch}
+.verdict b{color:var(--gold-mark); font-family:var(--ff-mono); font-weight:600}
+
+/* --- band: elevation + register --- */
+.band{display:grid; grid-template-columns:300px minmax(0,1fr); gap:12px; margin-top:12px; align-items:stretch}
+@media (max-width:720px){ .band{grid-template-columns:minmax(0,1fr)} }
+.chartcard{margin-top:12px}
+
+/* Landscape: everything on one screen, so a 1920x1080 recording needs no scrolling. */
+@media (min-width:1320px){
+  .wrap{max-width:1660px}
+  .main{display:grid; gap:12px; align-items:stretch;
+    grid-template-columns:minmax(0,1fr) 296px 336px;
+    grid-template-areas:"head elev reg" "chart elev reg";
+    grid-template-rows:auto minmax(0,1fr);}
+  .head{grid-area:head; margin-bottom:0}
+  .band{display:contents}
+  .elev{grid-area:elev; margin-top:0}
+  .regcard{grid-area:reg}
+  .chartcard{grid-area:chart; margin-top:0}
+  #monu{max-width:226px}
+}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); padding:13px 14px}
+.card-h{display:flex; align-items:baseline; gap:8px; margin-bottom:9px; flex-wrap:wrap}
+.card-h h2{font-size:13px; font-weight:600; letter-spacing:-.01em}
+.card-h .sub{font-size:11px; color:var(--ink-3)}
+.card-h .right{margin-left:auto; font-size:11px; color:var(--ink-3)}
+
+.elev{display:flex; flex-direction:column}
+.monu-wrap{flex:1; display:grid; place-items:center}
+#monu{width:100%; max-width:252px; height:auto; display:block}
+#monu text{font-family:var(--ff-mono)}
+.monu-foot{border-top:1px solid var(--line); padding-top:8px; margin-top:6px; display:flex; gap:11px; flex-wrap:wrap; font-size:10.5px; color:var(--ink-3)}
+.monu-foot i{font-style:normal; display:inline-flex; align-items:center; gap:5px}
+.sw{width:11px; height:11px; border-radius:2px; display:inline-block; flex:none}
+
+.rrow{display:grid; grid-template-columns:30px minmax(0,1fr) 86px 44px; gap:10px; align-items:center; padding:5px 4px}
+.rcode{font-family:var(--ff-mono); font-size:9.5px; font-weight:600; text-align:center; padding:3px 0; border-radius:5px;
+  background:var(--surface-sunk); color:var(--ink-3)}
+.rrow.orig .rcode{background:var(--gold-mark); color:#15181C}
+.rrow.newm .rcode{background:var(--new-soft); color:var(--new-mark)}
+.rname{font-size:12.5px; font-weight:500; min-width:0; line-height:1.3}
+.rname span{display:block; font-size:10px; color:var(--ink-3); font-weight:400; font-family:var(--ff-mono)}
+.rtrack{height:5px; background:var(--surface-sunk); border-radius:3px; overflow:hidden}
+.rfill{height:100%; border-radius:3px; transition:width .35s cubic-bezier(.4,0,.2,1)}
+.rpct{font-family:var(--ff-mono); font-size:11.5px; font-weight:600; text-align:right; color:var(--ink-2)}
+@media (max-width:460px){ .rrow{grid-template-columns:28px minmax(0,1fr) 40px} .rtrack{display:none} }
+
+/* --- chart --- */
+.chart-head{display:flex; align-items:flex-end; gap:14px; flex-wrap:wrap; margin-bottom:4px}
+.legend{margin-left:auto; display:flex; gap:13px; font-size:11px; color:var(--ink-2); flex-wrap:wrap}
+.legend i{font-style:normal; display:inline-flex; align-items:center; gap:5px}
+#chart{width:100%; display:block}
+#chart text{font-family:var(--ff-mono)}
+
+/* --- scrubber --- */
+.scrub{margin-top:12px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); padding:11px 16px 12px}
+.scrub-h{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:5px}
+.playBtn{display:inline-flex; align-items:center; gap:8px; background:var(--panel); color:var(--panel-ink);
+  border-radius:999px; padding:8px 17px 8px 14px; font-size:13px; font-weight:600}
+.playBtn:hover{background:var(--panel-2)}
+.takeBtn{border:1px solid var(--line); border-radius:999px; padding:7px 14px; font-size:12.5px;
+  font-weight:500; color:var(--ink-2); background:var(--surface-2)}
+.takeBtn:hover{border-color:var(--line-2); color:var(--ink)}
+/* while a take is running the page is a film set: no cursor, no controls inviting a click */
+body.taking{cursor:none}
+body.taking .takeBtn{color:var(--ink-3); border-style:dashed}
+body.taking .playBtn,body.taking input[type=range]{opacity:.45; pointer-events:none}
+.scrub-h .lab{font-size:11.5px; color:var(--ink-3)}
+.scrub-h .cur{margin-left:auto; font-family:var(--ff-mono); font-size:12.5px; font-weight:600; color:var(--ink-2)}
+.ticks{position:relative; height:16px; margin:0 2px}
+.ticks span{position:absolute; transform:translateX(-50%); font-family:var(--ff-mono); font-size:9.5px; color:var(--ink-3); white-space:nowrap}
+.ticks .cut{position:absolute; top:-7px; width:2px; height:9px; background:var(--crit); transform:translateX(-50%)}
+input[type=range]{-webkit-appearance:none; appearance:none; width:100%; height:22px; background:none; cursor:pointer; display:block}
+input[type=range]::-webkit-slider-runnable-track{height:6px; border-radius:4px; background:var(--surface-sunk); border:1px solid var(--line)}
+input[type=range]::-moz-range-track{height:6px; border-radius:4px; background:var(--surface-sunk); border:1px solid var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; appearance:none; width:20px; height:20px; border-radius:50%;
+  background:var(--panel); border:3px solid var(--surface); box-shadow:0 1px 5px rgba(0,0,0,.3); margin-top:-8px}
+input[type=range]::-moz-range-thumb{width:20px; height:20px; border-radius:50%; border:3px solid var(--surface);
+  background:var(--panel); box-shadow:0 1px 5px rgba(0,0,0,.3)}
+
+/* --- record tab --- */
+.rec{display:none}
+body.tab-record .main,body.tab-record .scrub{display:none}
+body.tab-record .rec{display:block}
+.rec-intro{max-width:72ch; margin-bottom:16px}
+.rec-intro h2{font-family:var(--ff-display); font-size:23px; font-weight:600; margin-bottom:7px}
+.rec-intro p{margin:0 0 8px; color:var(--ink-2); font-size:13.5px}
+.tscroll{overflow-x:auto; border:1px solid var(--line); border-radius:var(--r); background:var(--surface); box-shadow:var(--shadow)}
+table.evt{width:100%; border-collapse:collapse; font-size:13px; min-width:640px}
+table.evt th{text-align:left; font-size:10px; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-3);
+  font-weight:600; padding:10px 14px; border-bottom:1px solid var(--line); background:var(--surface-2); white-space:nowrap}
+table.evt td{padding:10px 14px; border-bottom:1px solid var(--line); vertical-align:top; color:var(--ink-2)}
+table.evt tr:last-child td{border-bottom:none}
+table.evt td.y{font-family:var(--ff-mono); font-weight:600; color:var(--ink); white-space:nowrap}
+table.evt td.w{color:var(--ink); font-weight:500}
+.srcs{margin-top:14px; font-size:11.5px; color:var(--ink-3); line-height:1.7}
+.srcs a{color:var(--gold); text-decoration:underline; text-underline-offset:2px}
+.pagefoot{margin-top:12px; font-size:11px; color:var(--ink-3); line-height:1.6; max-width:94ch}
+.pagefoot b{color:var(--ink-2); font-weight:600}
+
+@keyframes flash{from{opacity:.3; transform:translateY(-2px)} to{opacity:1; transform:none}}
+.fx{animation:flash .3s cubic-bezier(.3,0,.2,1)}
+@media (prefers-reduced-motion:reduce){ .fx{animation:none} .pbar .seg,.rfill{transition:none} }
+</style>
+
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="crest">GF</div>
+      <div><b>Monument du Souvenir</b><span>Place de la Constitution · Luxembourg</span></div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" id="tabBuild">The two builds</button>
+      <button class="tab" role="tab" aria-selected="false" id="tabRecord">The record</button>
+    </div>
+    <div class="top-right"><button class="themeBtn" id="themeBtn">Dark</button></div>
+  </header>
+
+  <div class="main">
+    <section class="head">
+      <div class="eyebrow"><span class="dot"></span>Claus Cito, 1920 · granite and gilded bronze · ≈24 m</div>
+      <h1>Built twice</h1>
+      <p class="lede">Luxembourg's Gëlle Fra went up in 1923, was torn down in 1940 and rebuilt in 1985. <b>Both builds finish complete. Only one finishes original.</b></p>
+
+      <div class="hero">
+        <div class="hero-top">
+          <span class="wkpill"><span class="wk num" id="hWeek">Week 30</span><span id="hDate">24 Jun 1985</span></span>
+          <span class="act" id="hAct">ACT II · REBUILD 1984–85</span>
+        </div>
+
+        <div class="nums">
+          <div class="nm">
+            <div class="k"><s style="background:var(--panel-ink)"></s>Complete</div>
+            <div class="n num"><span id="nComplete">100</span><small>%</small></div>
+            <div class="sub">of the monument erected</div>
+          </div>
+          <div class="nm">
+            <div class="k"><s style="background:var(--gold-mark)"></s>Original 1923</div>
+            <div class="n num"><span id="nOriginal">39</span><small>%</small></div>
+            <div class="sub">standing, and still the original</div>
+          </div>
+        </div>
+
+        <div class="pbar">
+          <div class="track" id="pTrack"></div>
+          <div class="lab">
+            <span><b id="pOrig">39%</b> is 1923 material</span>
+            <span><b id="pNew">61%</b> was made in 1984</span>
+          </div>
+        </div>
+
+        <p class="verdict" id="verdict"></p>
+      </div>
+    </section>
+
+    <div class="band">
+      <section class="card elev">
+        <div class="card-h"><h2>Elevation</h2><span class="sub" id="monuSub"></span></div>
+        <div class="monu-wrap"><svg id="monu" viewBox="0 0 240 560" role="img" aria-label="Scale elevation of the monument as it stands in the selected week, with 1923 and 1984 material drawn in different fills"></svg></div>
+        <div class="monu-foot">
+          <i><span class="sw" style="background:var(--surface-2); border:1px solid var(--line-2)"></span>1923</i>
+          <i><span class="sw" style="background:var(--new-soft); border:1px solid var(--new-mark)"></span>1984</i>
+          <i><span class="sw" style="background:var(--gold-mark)"></span>gilded</i>
+        </div>
+      </section>
+
+      <section class="card regcard">
+        <div class="card-h"><h2>Element register</h2><span class="sub">share of the whole monument</span><span class="right"><span class="pchip mod">model</span></span></div>
+        <div id="reg"></div>
+      </section>
+    </div>
+
+    <section class="card chartcard">
+      <div class="chart-head">
+        <div><div class="card-h" style="margin:0"><h2>Complete against original, week by week</h2></div></div>
+        <div class="legend">
+          <i><span class="sw" style="background:var(--total-mark)"></span>Complete</i>
+          <i><span class="sw" style="background:var(--gold-mark)"></span>Original 1923</i>
+          <i><span class="sw" style="background:var(--new-soft); border:1px solid var(--new-mark)"></span>1984 material</i>
+        </div>
+      </div>
+      <svg id="chart" role="img" aria-label="Completion and original-material curves across the 1921 build and the 1984 rebuild. In the first campaign the curves coincide; in the second they diverge, ending 61 points apart."></svg>
+    </section>
+  </div>
+
+  <div class="scrub">
+    <div class="scrub-h">
+      <button class="playBtn" id="playBtn"><span id="playIcon">▶</span> <span id="playText">Play both builds</span></button>
+      <button class="takeBtn" id="takeBtn">⏺ Run the full take</button>
+      <span class="lab">155 weeks of construction, 62 years apart</span>
+      <span class="cur num" id="scrubCur"></span>
+    </div>
+    <input type="range" id="wk" min="0" max="154" step="1" value="154" aria-label="Select construction week">
+    <div class="ticks" id="ticks"></div>
+  </div>
+
+  <div class="rec">
+    <div class="rec-intro">
+      <h2>What is documented, and what is not</h2>
+      <p>The dates and physical facts below come from public sources. Everything this page draws as a number is illustrative: the week-by-week progress curves, the element shares, the completion percentages. The two construction programmes are reconstructions of a plausible sequence, not records of the actual works, for which no public week-level schedule exists.</p>
+      <p>The one figure that carries the argument, 39% original material, follows from the element shares in the register. Those shares are my own apportionment of the monument by element. Change them and the number changes; the point that it is far below 100 does not.</p>
+      <p>Sources disagree on several dates. Where they do, the table says so rather than picking one.</p>
+    </div>
+    <div class="tscroll">
+      <table class="evt"><thead><tr><th>Year</th><th>Event</th><th>Detail</th><th>Provenance</th></tr></thead><tbody id="evtBody"></tbody></table>
+    </div>
+    <div class="srcs">Sources:
+      <a href="https://luxembourg.public.lu/en/society-and-culture/history/gelle-fra-hallmark-society-luxembourgish-history.html" target="_blank" rel="noopener">luxembourg.public.lu</a> ·
+      <a href="https://en.wikipedia.org/wiki/G%C3%ABlle_Fra" target="_blank" rel="noopener">Gëlle Fra, Wikipedia</a> ·
+      <a href="https://www.luxembourg-city.com/en/place/monument/gelle-fra-memorial" target="_blank" rel="noopener">luxembourg-city.com</a> ·
+      <a href="https://www.memotransfront.uni-saarland.de/pdf/gelle_fra.pdf" target="_blank" rel="noopener">memotransfront.uni-saarland.de</a>
+    </div>
+  </div>
+
+  <p class="pagefoot"><b>Concept dashboard.</b> Built on public facts about the Monument du Souvenir in Luxembourg City. The construction programmes, element shares and progress curves are illustrative and were generated for this piece. Not an official project or conservation report.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===================== model ===================== */
+var WA=125, WB=30, N=WA+WB, CUT=WA;
+
+var ELEMENTS=[
+  {c:"BS", n:"Base and steps",     d:"three courses",        share:12, a1:[1,26],   a2:[4,11],  p2:"new"},
+  {c:"SH", n:"Obelisk shaft",      d:"18 granite courses",   share:32, a1:[22,94],  a2:[8,20],  p2:"new"},
+  {c:"CP", n:"Capital",            d:"figure seating",       share:5,  a1:[92,100], a2:[19,22], p2:"new"},
+  {c:"BF", n:"Bronze figures (2)", d:"per Cito's 1920 plan", share:6,  a1:[84,104], a2:[20,24], p2:"new"},
+  {c:"FT", n:"Feet",               d:"recast 1984",          share:4,  a1:[98,110], a2:[12,27], p2:"new"},
+  {c:"HD", n:"Head and neck",      d:"original, repaired",   share:7,  a1:[98,110], a2:[15,27], p2:"orig"},
+  {c:"GF", n:"Figure, body",       d:"original bronze",      share:26, a1:[98,110], a2:[23,27], p2:"orig"},
+  {c:"LW", n:"Laurel wreath",      d:"original bronze",      share:6,  a1:[102,112],a2:[24,27], p2:"orig"},
+  {c:"IN", n:"Inscription",        d:"recarved 1984",        share:2,  a1:[110,125],a2:[26,30], p2:"new"}
+];
+var GILD={a1:[106,120], a2:[18,25]};
+
+function actOf(i){ return i<CUT ? 1 : 2; }
+function weekOf(i){ return i<CUT ? i+1 : i-CUT+1; }
+function clamp01(v){ return v<0?0:(v>1?1:v); }
+function ramp(w,win){ return clamp01((w-win[0])/(win[1]-win[0])); }
+function progOf(e,i){ return ramp(weekOf(i), actOf(i)===1 ? e.a1 : e.a2); }
+function isOriginal(e,i){ return actOf(i)===1 ? true : e.p2==="orig"; }
+function gildProg(i){ return ramp(weekOf(i), actOf(i)===1 ? GILD.a1 : GILD.a2); }
+function completeAt(i){ var s=0; ELEMENTS.forEach(function(e){ s+=e.share*progOf(e,i); }); return s; }
+function originalAt(i){ var s=0; ELEMENTS.forEach(function(e){ if(isOriginal(e,i)) s+=e.share*progOf(e,i); }); return s; }
+function r0(v){ return Math.round(v); }
+
+var DAY=86400000, A1=new Date(Date.UTC(1921,0,3)), A2=new Date(Date.UTC(1984,11,3));
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function dateAt(i){ return new Date((actOf(i)===1?A1:A2).getTime() + (weekOf(i)-1)*7*DAY); }
+function fmt(d){ return d.getUTCDate()+" "+MON[d.getUTCMonth()]+" "+d.getUTCFullYear(); }
+
+var EVENTS=[
+  {y:"1920", w:"Competition won", d:"Claus Cito wins the competition for a memorial to Luxembourg's First World War dead. His plan: a 3 m figure on a 20 m obelisk, with two bronze figures at the base: a dead soldier and his comrade.", note:"Sources do not confirm the base figures were built as planned."},
+  {y:"1923", w:"Unveiled", d:"The Monument du Souvenir is unveiled on Place de la Constitution.", note:"Sources give May 1923; 27 May is cited by some."},
+  {y:"1940", w:"Torn down", d:"Dismantled under the occupation. On 21 October the figure finally falls, striking her head on the ground and permanently damaging the neck and the feet.", note:"Sources differ: the fall is given as 20 or 21 October, the start of dismantling as 18 or 19 October."},
+  {y:"1980", w:"Rediscovered", d:"Two officials of the City of Luxembourg find the statue beneath the stands of the old municipal stadium, forty years after it disappeared.", note:""},
+  {y:"1984", w:"Reconstruction", d:"Rebuilt from pieces of the original, beginning late in the year.", note:"One source dates the rebuild to December 1984."},
+  {y:"1985", w:"Re-erected", d:"Returned to the top of the obelisk in May, and reinaugurated on 23 June, National Day, in the presence of Grand Duke Jean.", note:"The feet had to be rebuilt, and the inclination of the head differs from the original."},
+  {y:"2010", w:"Shanghai", d:"Lowered from the obelisk and shown at the Luxembourg Pavilion of the Shanghai World Expo, then exhibited at Bascharage, the sculptor's home town.", note:"Dates vary by source; the city's site gives the return to Luxembourg as November 2010."},
+  {y:"2023", w:"Centenary", d:"One hundred years since the unveiling.", note:""}
+];
+
+/* ===================== helpers ===================== */
+function $(id){ return document.getElementById(id); }
+var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function setTxt(el,v){
+  if(!el) return; v=String(v);
+  if(el.textContent===v) return;
+  el.textContent=v;
+  if(reduced) return;
+  el.classList.remove("fx"); void el.offsetWidth; el.classList.add("fx");
+}
+function cssVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function svgEl(n,a){ var e=document.createElementNS("http://www.w3.org/2000/svg",n);
+  for(var k in a){ if(a[k]!==null&&a[k]!==undefined) e.setAttribute(k,a[k]); } return e; }
+
+/* ===================== chart ===================== */
+function drawChart(i){
+  var svg=$("chart");
+  var W=svg.clientWidth||svg.parentNode.clientWidth||700; if(W<220) W=700;
+  var H=172, padL=28, padR=8, padT=12, padB=32;
+  var plotW=W-padL-padR, plotH=H-padT-padB;
+  var GAP=Math.min(32,Math.max(16,plotW*0.035));
+  var usable=plotW-GAP, wA=usable*WA/N, wB=usable*WB/N;
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);
+  svg.setAttribute("width",W); svg.setAttribute("height",H);
+  svg.textContent="";
+
+  /* gold = 1923 material, blue hatch = 1984 material, neutral = the total erected */
+  var cGold=cssVar("--gold-mark"), cNew=cssVar("--new-mark"), cTotal=cssVar("--total-mark"),
+      cLine=cssVar("--line"), cInk3=cssVar("--ink-3"), cInk=cssVar("--ink"),
+      cSurf=cssVar("--surface"), cCrit=cssVar("--crit");
+
+  function X(k){ return k<CUT ? padL+(k/(WA-1))*wA : padL+wA+GAP+((k-CUT)/(WB-1))*wB; }
+  function Y(v){ return padT+plotH-(v/100)*plotH; }
+
+  var defs=svgEl("defs",{});
+  var pat=svgEl("pattern",{id:"gapfill",width:5,height:5,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"});
+  pat.appendChild(svgEl("line",{x1:0,y1:0,x2:0,y2:5,stroke:cNew,"stroke-width":1.6,opacity:.6}));
+  defs.appendChild(pat); svg.appendChild(defs);
+
+  [0,50,100].forEach(function(g){
+    svg.appendChild(svgEl("line",{x1:padL,y1:Y(g),x2:W-padR,y2:Y(g),stroke:cLine,"stroke-width":1}));
+    var t=svgEl("text",{x:padL-6,y:Y(g)+3.4,"text-anchor":"end",fill:cInk3,"font-size":9});
+    t.textContent=g; svg.appendChild(t);
+  });
+
+  var cmp=[], org=[];
+  for(var k=0;k<N;k++){ cmp.push(completeAt(k)); org.push(originalAt(k)); }
+
+  function seg(from,to){
+    var areaTop=[], line=[];
+    for(var k=from;k<=to;k++){ areaTop.push(X(k)+","+Y(cmp[k])); line.push(X(k)+","+Y(org[k])); }
+    svg.appendChild(svgEl("polygon",{points:X(from)+","+Y(0)+" "+line.join(" ")+" "+X(to)+","+Y(0),fill:cGold,opacity:.24}));
+    var gapPoly=areaTop.slice();
+    for(var k2=to;k2>=from;k2--) gapPoly.push(X(k2)+","+Y(org[k2]));
+    svg.appendChild(svgEl("polygon",{points:gapPoly.join(" "),fill:"url(#gapfill)"}));
+    svg.appendChild(svgEl("polyline",{points:areaTop.join(" "),fill:"none",stroke:cTotal,"stroke-width":2,"stroke-linejoin":"round"}));
+    svg.appendChild(svgEl("polyline",{points:line.join(" "),fill:"none",stroke:cGold,"stroke-width":2,"stroke-linejoin":"round"}));
+  }
+  seg(0,CUT-1); seg(CUT,N-1);
+
+  var gx=padL+wA+GAP/2;
+  svg.appendChild(svgEl("line",{x1:gx,y1:padT,x2:gx,y2:padT+plotH,stroke:cCrit,"stroke-width":1.5,"stroke-dasharray":"3 3"}));
+  var gt=svgEl("text",{x:gx,y:padT-2,"text-anchor":"middle",fill:cCrit,"font-size":9,"font-weight":600});
+  gt.textContent="1940"; svg.appendChild(gt);
+
+  function clab(x,w,txt){
+    var t=svgEl("text",{x:x+w/2,y:H-17,"text-anchor":"middle",fill:cInk3,"font-size":9.5});
+    t.textContent=txt; svg.appendChild(t);
+    svg.appendChild(svgEl("line",{x1:x,y1:H-28,x2:x+w,y2:H-28,stroke:cLine,"stroke-width":1}));
+  }
+  clab(padL,wA,"1921–1923 · 125 weeks");
+  clab(padL+wA+GAP,wB,"1984–85 · 30 wks");
+
+  var ex=X(N-1);
+  svg.appendChild(svgEl("circle",{cx:ex,cy:Y(cmp[N-1]),r:3,fill:cTotal,stroke:cSurf,"stroke-width":1.5}));
+  svg.appendChild(svgEl("circle",{cx:ex,cy:Y(org[N-1]),r:3,fill:cGold,stroke:cSurf,"stroke-width":1.5}));
+
+  var sx=X(i);
+  svg.appendChild(svgEl("line",{x1:sx,y1:padT,x2:sx,y2:padT+plotH,stroke:cInk,"stroke-width":1.25}));
+  svg.appendChild(svgEl("circle",{cx:sx,cy:Y(cmp[i]),r:3.6,fill:cTotal,stroke:cSurf,"stroke-width":1.6}));
+  svg.appendChild(svgEl("circle",{cx:sx,cy:Y(org[i]),r:3.6,fill:cGold,stroke:cSurf,"stroke-width":1.6}));
+
+  svg.onmousemove=function(ev){
+    var r=svg.getBoundingClientRect(), mx=(ev.clientX-r.left)*(W/r.width), k;
+    if(mx < padL+wA+GAP/2) k=Math.round(((mx-padL)/wA)*(WA-1));
+    else k=CUT+Math.round(((mx-padL-wA-GAP)/wB)*(WB-1));
+    k=Math.max(0,Math.min(N-1,k));
+    if(k!==pos){ stop(); setPos(k); }
+  };
+}
+
+/* ===================== elevation ===================== */
+function drawMonu(i){
+  var svg=$("monu"); svg.textContent="";
+  var cStone=cssVar("--surface-2"), cLine=cssVar("--line-2"), cInk3=cssVar("--ink-3"),
+      cInk2=cssVar("--ink-2"), cNewSoft=cssVar("--new-soft"), cNew=cssVar("--new-mark"),
+      cGold=cssVar("--gold-mark"), cVoid=cssVar("--line");
+
+  var GND=512, TOP=118, PPM=(GND-TOP)/21, CX=132;
+  function fillFor(e){ return isOriginal(e,i) ? cStone : cNewSoft; }
+  function strokeFor(e){ return isOriginal(e,i) ? cLine : cNew; }
+
+  var sg=svgEl("g",{});
+  sg.appendChild(svgEl("line",{x1:46,y1:GND,x2:46,y2:TOP-60,stroke:cLine,"stroke-width":1}));
+  for(var m=0;m<=24;m+=3){
+    var my=GND-m*PPM;
+    sg.appendChild(svgEl("line",{x1:42,y1:my,x2:50,y2:my,stroke:cLine,"stroke-width":1}));
+    var mt=svgEl("text",{x:38,y:my+3.2,"text-anchor":"end",fill:cInk3,"font-size":8.5});
+    mt.textContent=m+(m===24?" m":""); sg.appendChild(mt);
+  }
+  svg.appendChild(sg);
+
+  var E={}; ELEMENTS.forEach(function(e){ E[e.c]=e; });
+  var p={}; ELEMENTS.forEach(function(e){ p[e.c]=progOf(e,i); });
+
+  if(completeAt(i) < 99.5){
+    var gh=svgEl("g",{opacity:.4});
+    gh.appendChild(svgEl("polygon",{points:[CX-18,GND-3,CX+18,GND-3,CX+9.5,TOP,CX-9.5,TOP].join(" "),
+      fill:"none",stroke:cVoid,"stroke-width":1,"stroke-dasharray":"3 3"}));
+    gh.appendChild(svgEl("rect",{x:CX-13,y:TOP-62,width:26,height:62,fill:"none",stroke:cVoid,"stroke-width":1,"stroke-dasharray":"3 3"}));
+    svg.appendChild(gh);
+  }
+
+  var baseTopY=GND-72;
+  if(p.BS>0){
+    var g=svgEl("g",{}), steps=[[100,9],[85,9],[72,9]], sy=GND, shown=Math.min(3,Math.ceil(p.BS*3/0.62));
+    for(var s=0;s<3;s++){
+      sy-=steps[s][1];
+      if(s>=shown) continue;
+      g.appendChild(svgEl("rect",{x:CX-steps[s][0]/2,y:sy,width:steps[s][0],height:steps[s][1],
+        fill:fillFor(E.BS),stroke:strokeFor(E.BS),"stroke-width":1}));
+      g.appendChild(svgEl("rect",{x:CX+steps[s][0]/2-steps[s][0]*0.3,y:sy,width:steps[s][0]*0.3,height:steps[s][1],
+        fill:strokeFor(E.BS),opacity:.22}));
+    }
+    if(p.BS>0.62){
+      var bh=45*clamp01((p.BS-0.62)/0.38);
+      g.appendChild(svgEl("rect",{x:CX-28,y:sy-bh,width:56,height:bh,fill:fillFor(E.BS),stroke:strokeFor(E.BS),"stroke-width":1}));
+      g.appendChild(svgEl("rect",{x:CX+11,y:sy-bh,width:17,height:bh,fill:strokeFor(E.BS),opacity:.22}));
+    }
+    svg.appendChild(g);
+  }
+  if(p.IN>0){
+    var it=svgEl("text",{x:CX-9,y:baseTopY+26,"text-anchor":"middle",fill:cInk3,"font-size":7,"letter-spacing":"1.2",opacity:p.IN});
+    it.textContent="1914–1918"; svg.appendChild(it);
+  }
+
+  var COURSES=18, wBot=36, wTop=19, hFull=baseTopY-TOP, placed=p.SH*COURSES;
+  for(var c=0;c<COURSES;c++){
+    var frac=Math.min(1,Math.max(0,placed-c));
+    if(frac<=0) break;
+    var y0=baseTopY-(hFull*c/COURSES), y1=baseTopY-(hFull*(c+1)/COURSES);
+    var yTopC=y0+(y1-y0)*frac, t0=c/COURSES, t1=(c+frac)/COURSES;
+    var w0=wBot+(wTop-wBot)*t0, w1=wBot+(wTop-wBot)*t1;
+    svg.appendChild(svgEl("polygon",{points:[CX-w0/2,y0, CX+w0/2,y0, CX+w1/2,yTopC, CX-w1/2,yTopC].join(" "),
+      fill:fillFor(E.SH), stroke:strokeFor(E.SH), "stroke-width":.9}));
+    svg.appendChild(svgEl("polygon",{points:[CX+w0/2-w0*0.3,y0, CX+w0/2,y0, CX+w1/2,yTopC, CX+w1/2-w1*0.3,yTopC].join(" "),
+      fill:strokeFor(E.SH), opacity:.2}));
+  }
+
+  var capY=TOP;
+  if(p.CP>0){
+    var cw=28*p.CP;
+    svg.appendChild(svgEl("rect",{x:CX-cw/2,y:TOP-8,width:cw,height:8,fill:fillFor(E.CP),stroke:strokeFor(E.CP),"stroke-width":1}));
+    capY=TOP-8;
+  }
+
+  if(p.BF>0){
+    var bf=svgEl("g",{opacity:0.25+0.75*p.BF}), bc=isOriginal(E.BF,i)?cInk2:cNew;
+    bf.appendChild(svgEl("ellipse",{cx:CX-74,cy:GND-5,rx:13,ry:4,fill:bc}));
+    bf.appendChild(svgEl("circle",{cx:CX-85,cy:GND-8,r:3.4,fill:bc}));
+    bf.appendChild(svgEl("path",{d:"M"+(CX+66)+" "+GND+" l2.5 -19 l7.5 0 l2.5 19 z",fill:bc}));
+    bf.appendChild(svgEl("circle",{cx:CX+72,cy:GND-23,r:4,fill:bc}));
+    svg.appendChild(bf);
+  }
+
+  var figP=Math.min(p.GF,1);
+  if(figP>0 && p.CP>0.6){
+    var yTop=capY-55, hipY=yTop+55, g2=gildProg(i);
+    function bronze(o){ return o?cInk2:cNew; }
+    function skin(o){ return g2>0 ? cGold : bronze(o); }
+    var op=0.3+0.7*figP, gop=g2>0 ? (0.35+0.65*g2) : 1;
+    var fg=svgEl("g",{opacity:op});
+    fg.appendChild(svgEl("path",{d:"M"+(CX-4.5)+" "+(yTop+16)+" C"+(CX-6.5)+" "+(yTop+33)+","+(CX-10)+" "+(hipY-12)+","+(CX-11)+" "+(hipY-4)+
+      " L"+(CX+11)+" "+(hipY-4)+" C"+(CX+10)+" "+(hipY-12)+","+(CX+6.5)+" "+(yTop+33)+","+(CX+4.5)+" "+(yTop+16)+" Z",
+      fill:skin(isOriginal(E.GF,i)), opacity:gop}));
+    if(p.FT>0) fg.appendChild(svgEl("rect",{x:CX-11,y:hipY-4,width:22,height:4,rx:1.2,fill:skin(isOriginal(E.FT,i)),opacity:gop}));
+    if(p.HD>0) fg.appendChild(svgEl("circle",{cx:CX,cy:yTop+10,r:4.5,fill:skin(isOriginal(E.HD,i)),opacity:gop}));
+    if(p.LW>0){
+      var wop=gop*p.LW, sk=skin(isOriginal(E.GF,i));
+      fg.appendChild(svgEl("path",{d:"M"+(CX-4)+" "+(yTop+19)+" L"+(CX-7.5)+" "+(yTop-1),stroke:sk,"stroke-width":3,fill:"none","stroke-linecap":"round",opacity:gop}));
+      fg.appendChild(svgEl("path",{d:"M"+(CX+4)+" "+(yTop+19)+" L"+(CX+7.5)+" "+(yTop-1),stroke:sk,"stroke-width":3,fill:"none","stroke-linecap":"round",opacity:gop}));
+      fg.appendChild(svgEl("ellipse",{cx:CX,cy:yTop-8,rx:10,ry:6.5,fill:"none",stroke:skin(isOriginal(E.LW,i)),"stroke-width":2.8,opacity:wop}));
+    }
+    svg.appendChild(fg);
+  }
+
+  svg.appendChild(svgEl("line",{x1:22,y1:GND,x2:226,y2:GND,stroke:cInk2,"stroke-width":1.4}));
+  for(var h=0;h<11;h++) svg.appendChild(svgEl("line",{x1:22+h*20,y1:GND,x2:16+h*20,y2:GND+7,stroke:cLine,"stroke-width":1}));
+  var cap=svgEl("text",{x:CX,y:GND+26,"text-anchor":"middle",fill:cInk3,"font-size":10,"font-weight":600});
+  cap.textContent=(actOf(i)===1?"First build · ":"Rebuild · ")+r0(completeAt(i))+"% erected";
+  svg.appendChild(cap);
+}
+
+/* ===================== panels ===================== */
+function drawRegister(i){
+  var box=$("reg"); box.textContent="";
+  ELEMENTS.forEach(function(e){
+    var pr=progOf(e,i), orig=isOriginal(e,i);
+    var row=document.createElement("div");
+    row.className="rrow"+(pr>0 ? (orig?" orig":" newm") : "");
+    var col = pr>0 ? (orig?"var(--gold-mark)":"var(--new-mark)") : "var(--line-2)";
+    row.innerHTML='<div class="rcode">'+e.c+'</div>'+
+      '<div class="rname">'+e.n+'<span>'+e.share+'% of the whole · '+(pr>0?(orig?"1923":"1984"):e.d)+'</span></div>'+
+      '<div class="rtrack"><div class="rfill" style="width:'+(pr*100)+'%; background:'+col+'"></div></div>'+
+      '<div class="rpct">'+r0(pr*100)+'%</div>';
+    box.appendChild(row);
+  });
+}
+
+function drawHero(i){
+  var comp=completeAt(i), orig=originalAt(i), nw=comp-orig, a=actOf(i);
+  setTxt($("nComplete"), r0(comp));
+  setTxt($("nOriginal"), r0(orig));
+  setTxt($("hWeek"), "Week "+weekOf(i));
+  setTxt($("hDate"), fmt(dateAt(i)));
+  setTxt($("hAct"), a===1 ? "ACT I · FIRST BUILD 1921–23" : "ACT II · REBUILD 1984–85");
+
+  var t=$("pTrack"); t.textContent="";
+  function seg(w,cls,txt){
+    var d=document.createElement("div"); d.className="seg "+cls; d.style.width=w+"%";
+    d.textContent = w>=12 ? txt : ""; t.appendChild(d);
+  }
+  seg(orig,"orig",r0(orig)+"%");
+  seg(nw,"newm",r0(nw)+"%");
+  $("pOrig").textContent=r0(orig)+"%";
+  $("pNew").textContent=r0(nw)+"%";
+
+  if(a===1){
+    $("verdict").innerHTML = comp<1
+      ? "January 1921. Nothing on the square yet."
+      : "Everything going up <b>is</b> the original. The two numbers are the same number.";
+  } else if(comp<1){
+    $("verdict").innerHTML = "December 1984. The obelisk is gone; the figure has been in storage since 1980.";
+  } else if(orig<1){
+    $("verdict").innerHTML = "The obelisk is going back up. <b>None</b> of what stands yet is 1923 material.";
+  } else if(comp<99){
+    $("verdict").innerHTML = "<b>"+r0(nw)+" points</b> of what stands was made in 1984. The figure is still going back on.";
+  } else {
+    $("verdict").innerHTML = "<b>"+r0(nw)+" points</b> of what now stands was made in 1984. The statue came back. The monument did not.";
+  }
+}
+
+function drawTicks(){
+  var box=$("ticks"); box.textContent="";
+  function at(k){ return (k/(N-1))*100; }
+  [[0,"1921"],[40,"1922"],[90,"1923"],[CUT,"1984"],[N-1,"1985"]].forEach(function(t){
+    var s=document.createElement("span"); s.style.left=at(t[0])+"%"; s.textContent=t[1];
+    if(t[0]===N-1) s.style.transform="translateX(-100%)";
+    if(t[0]===0) s.style.transform="translateX(0)";
+    box.appendChild(s);
+  });
+  var c=document.createElement("b"); c.className="cut"; c.style.left=at(CUT-0.5)+"%";
+  c.title="21 October 1940, torn down"; box.appendChild(c);
+}
+
+function drawEvents(){
+  var b=$("evtBody"); b.textContent="";
+  EVENTS.forEach(function(e){
+    var tr=document.createElement("tr");
+    tr.innerHTML='<td class="y">'+e.y+'</td><td class="w">'+e.w+'</td><td>'+e.d+
+      (e.note?'<br><span style="color:var(--ink-3)">'+e.note+'</span>':'')+'</td><td><span class="pchip doc">doc</span></td>';
+    b.appendChild(tr);
+  });
+  var tr2=document.createElement("tr");
+  tr2.innerHTML='<td class="y">All</td><td class="w">Every number on this page</td>'+
+    '<td>The 125-week and 30-week programmes, the element shares and the progress curves are modelled for this piece. They are plausible in shape and invented in value. The 39% follows from the element shares, which are my apportionment.</td>'+
+    '<td><span class="pchip mod">model</span></td>';
+  b.appendChild(tr2);
+}
+
+/* ===================== orchestration ===================== */
+var pos=N-1, playing=false, timer=null;
+
+function render(i){
+  var a=actOf(i);
+  setTxt($("monuSub"), (a===1?"first build · week ":"rebuild · week ")+weekOf(i));
+  setTxt($("scrubCur"), (a===1?"Act I":"Act II")+" · week "+weekOf(i)+" of "+(a===1?WA:WB));
+  drawHero(i); drawRegister(i); drawMonu(i); drawChart(i);
+}
+function setPos(i){
+  i=Math.max(0,Math.min(N-1,i));
+  if(i===pos) return;
+  pos=i; $("wk").value=i; render(i);
+}
+function stop(){
+  playing=false; if(timer){ clearInterval(timer); timer=null; }
+  $("playIcon").textContent="▶"; $("playText").textContent="Play both builds";
+}
+function play(){
+  if(playing){ stop(); return; }
+  playing=true; $("playIcon").textContent="❚❚"; $("playText").textContent="Pause";
+  if(pos>=N-1){ pos=0; $("wk").value=0; render(0); }
+  timer=setInterval(function(){ if(pos>=N-1){ stop(); return; } setPos(pos+1); },110);
+}
+
+/* One-click take: hold on the conclusion, rewind, build both campaigns, hold again.
+   3s + 17s + 3s, so the recording needs no editing. */
+var taking=false, takeT=[];
+function jumpTo(i){ pos=i; $("wk").value=i; render(i); }
+function clearTake(){ takeT.forEach(clearTimeout); takeT=[]; }
+function endTake(){
+  clearTake(); clearInterval(timer); timer=null;
+  taking=false; document.body.classList.remove("taking");
+  $("takeBtn").textContent="⏺ Run the full take";
+}
+function runTake(){
+  if(taking){ endTake(); return; }
+  stop();
+  taking=true; document.body.classList.add("taking");
+  $("takeBtn").textContent="● Take running, please don't touch";
+  jumpTo(N-1);
+  takeT.push(setTimeout(function(){
+    jumpTo(0);
+    timer=setInterval(function(){
+      if(pos>=N-1){
+        clearInterval(timer); timer=null;
+        takeT.push(setTimeout(endTake,3000));
+        return;
+      }
+      setPos(pos+1);
+    },110);
+  },3000));
+}
+$("takeBtn").addEventListener("click",runTake);
+document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&taking) endTake(); });
+
+$("wk").addEventListener("input",function(){ if(taking) return; stop(); setPos(parseInt(this.value,10)); });
+$("playBtn").addEventListener("click",function(){ if(taking) return; play(); });
+$("tabBuild").addEventListener("click",function(){
+  document.body.classList.remove("tab-record");
+  $("tabBuild").setAttribute("aria-selected","true"); $("tabRecord").setAttribute("aria-selected","false");
+  drawChart(pos);
+});
+$("tabRecord").addEventListener("click",function(){
+  stop(); document.body.classList.add("tab-record");
+  $("tabRecord").setAttribute("aria-selected","true"); $("tabBuild").setAttribute("aria-selected","false");
+});
+function applyTheme(t){
+  if(t) document.documentElement.setAttribute("data-theme",t);
+  var dark=document.documentElement.getAttribute("data-theme")==="dark" ||
+    (!document.documentElement.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  $("themeBtn").textContent = dark ? "Light" : "Dark";
+  render(pos);
+}
+$("themeBtn").addEventListener("click",function(){
+  var cur=document.documentElement.getAttribute("data-theme");
+  var dark=cur==="dark" || (!cur && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  applyTheme(dark?"light":"dark");
+});
+var rt=null;
+window.addEventListener("resize",function(){ clearTimeout(rt); rt=setTimeout(function(){ drawChart(pos); },120); });
+
+drawTicks(); drawEvents(); applyTheme(null); render(pos);
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ drawChart(pos); });
+
+window.__gf={completeAt:completeAt,originalAt:originalAt,N:N,CUT:CUT,setPos:function(i){stop();setPos(i);}};
+})();
+</script>
+
+</body>
+</html>
