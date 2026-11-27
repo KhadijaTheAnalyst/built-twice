@@ -24,6 +24,8 @@
   --line:#DCDFE4; --line-2:#C8CCD3;
   --gold:#8C6D1A; --gold-mark:#B08A22; --gold-soft:#EFE4C6;
   --new-mark:#4F6B86; --new-soft:#DEE7EF; --total-mark:#39424E;
+  /* the elevation has its own stone colours so the masonry stays legible against the card */
+  --stone-23:#E8EBEF; --stone-23-line:#AEB6C0; --stone-84:#D3E1EE; --stone-84-line:#4F6B86; --ghost:#B9BFC7;
   --crit:#9E3A35; --good:#3C7A54; --good-bg:#E3EFE7;
   --ff-display:"Cinzel",Georgia,"Times New Roman",serif;
   --ff-sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -37,6 +39,7 @@
   --line:#2A2F36; --line-2:#3A414A;
   --gold:#D9B45A; --gold-mark:#D9B45A; --gold-soft:#4A4027;
   --new-mark:#7D9CBA; --new-soft:#2A3744; --total-mark:#C2CAD4;
+  --stone-23:#424B56; --stone-23-line:#78828E; --stone-84:#33506E; --stone-84-line:#86A6C4; --ghost:#4E5661;
   --crit:#D96F67; --good:#64AC80; --good-bg:#1D2E24;
   --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 26px -12px rgba(0,0,0,.7);
   color-scheme:dark;
@@ -48,6 +51,7 @@
   --line:#2A2F36; --line-2:#3A414A;
   --gold:#D9B45A; --gold-mark:#D9B45A; --gold-soft:#4A4027;
   --new-mark:#7D9CBA; --new-soft:#2A3744; --total-mark:#C2CAD4;
+  --stone-23:#424B56; --stone-23-line:#78828E; --stone-84:#33506E; --stone-84-line:#86A6C4; --ghost:#4E5661;
   --crit:#D96F67; --good:#64AC80; --good-bg:#1D2E24;
   --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 26px -12px rgba(0,0,0,.7);
   color-scheme:dark;
@@ -277,8 +281,8 @@ table.evt td.w{color:var(--ink); font-weight:500}
         <div class="card-h"><h2>Elevation</h2><span class="sub" id="monuSub"></span></div>
         <div class="monu-wrap"><svg id="monu" viewBox="0 0 240 560" role="img" aria-label="Scale elevation of the monument as it stands in the selected week, with 1923 and 1984 material drawn in different fills"></svg></div>
         <div class="monu-foot">
-          <i><span class="sw" style="background:var(--surface-2); border:1px solid var(--line-2)"></span>1923</i>
-          <i><span class="sw" style="background:var(--new-soft); border:1px solid var(--new-mark)"></span>1984</i>
+          <i><span class="sw" style="background:var(--stone-23); border:1px solid var(--stone-23-line)"></span>1923</i>
+          <i><span class="sw" style="background:var(--stone-84); border:1px solid var(--stone-84-line)"></span>1984</i>
           <i><span class="sw" style="background:var(--gold-mark)"></span>gilded</i>
         </div>
       </section>
@@ -475,19 +479,19 @@ function drawChart(i){
 /* ===================== elevation ===================== */
 function drawMonu(i){
   var svg=$("monu"); svg.textContent="";
-  var cStone=cssVar("--surface-2"), cLine=cssVar("--line-2"), cInk3=cssVar("--ink-3"),
-      cInk2=cssVar("--ink-2"), cNewSoft=cssVar("--new-soft"), cNew=cssVar("--new-mark"),
-      cGold=cssVar("--gold-mark"), cVoid=cssVar("--line");
+  var cStone=cssVar("--stone-23"), cLine=cssVar("--stone-23-line"), cInk3=cssVar("--ink-3"),
+      cInk2=cssVar("--ink-2"), cNewSoft=cssVar("--stone-84"), cNew=cssVar("--stone-84-line"),
+      cGold=cssVar("--gold-mark"), cVoid=cssVar("--ghost"), cRule=cssVar("--line-2");
 
   var GND=512, TOP=118, PPM=(GND-TOP)/21, CX=132;
   function fillFor(e){ return isOriginal(e,i) ? cStone : cNewSoft; }
   function strokeFor(e){ return isOriginal(e,i) ? cLine : cNew; }
 
   var sg=svgEl("g",{});
-  sg.appendChild(svgEl("line",{x1:46,y1:GND,x2:46,y2:TOP-60,stroke:cLine,"stroke-width":1}));
+  sg.appendChild(svgEl("line",{x1:46,y1:GND,x2:46,y2:TOP-60,stroke:cRule,"stroke-width":1}));
   for(var m=0;m<=24;m+=3){
     var my=GND-m*PPM;
-    sg.appendChild(svgEl("line",{x1:42,y1:my,x2:50,y2:my,stroke:cLine,"stroke-width":1}));
+    sg.appendChild(svgEl("line",{x1:42,y1:my,x2:50,y2:my,stroke:cRule,"stroke-width":1}));
     var mt=svgEl("text",{x:38,y:my+3.2,"text-anchor":"end",fill:cInk3,"font-size":8.5});
     mt.textContent=m+(m===24?" m":""); sg.appendChild(mt);
   }
