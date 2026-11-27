@@ -4,7 +4,11 @@
 
 An interactive dashboard that replays the two construction campaigns of Luxembourg's Gëlle Fra, the Monument du Souvenir on Place de la Constitution, week by week.
 
-![The dashboard at the end of the 1984 to 1985 rebuild](docs/preview.png)
+### ▶ [Open the live dashboard](https://khadijatheanalyst.github.io/built-twice/)
+
+Drag the scrubber, or press **Run the full take** to watch both builds end to end.
+
+[![The dashboard at the end of the 1984 to 1985 rebuild](docs/preview.png)](https://khadijatheanalyst.github.io/built-twice/)
 
 ---
 
@@ -17,7 +21,7 @@ An interactive dashboard that replays the two construction campaigns of Luxembou
 | **Built with** | HTML, CSS, vanilla JavaScript, hand drawn SVG |
 | **Dependencies** | None |
 | **Timeline modelled** | 155 weeks across two campaigns, 62 years apart |
-| **Live page** | `index.html`, open it directly |
+| **Live page** | [khadijatheanalyst.github.io/built-twice](https://khadijatheanalyst.github.io/built-twice/) |
 
 ---
 
