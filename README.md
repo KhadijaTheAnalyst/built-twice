@@ -126,10 +126,13 @@ built-twice/
 │
 ├── index.html          # The whole dashboard: layout, model, SVG charts
 ├── docs/
-│   └── preview.png     # Header image for this README
+│   ├── preview.png     # Header image for this README
+│   └── write-up.md     # The story behind the project, as published
 ├── LICENSE
 └── README.md
 ```
+
+A screen recording of the full replay is attached to the [latest release](https://github.com/KhadijaTheAnalyst/built-twice/releases/latest), rather than committed here, so the repository stays small.
 
 ---
 
